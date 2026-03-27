@@ -1,0 +1,9 @@
+<Solution>
+  <Project Path="ExpenseTracker.App.Core/ExpenseTracker.App.Core.csproj" />
+  <Project Path="ExpenseTracker.App/ExpenseTracker.App.csproj" />
+  <Project Path="ExpenseTracker.AppHost/ExpenseTracker.AppHost.csproj" />
+  <Project Path="ExpenseTracker.Backend/ExpenseTracker.Backend.csproj" />
+  <Project Path="ExpenseTracker.Contracts/ExpenseTracker.Contracts.csproj" />
+  <Project Path="ExpenseTracker.ServiceDefaults/ExpenseTracker.ServiceDefaults.csproj" />
+  <Project Path="ExpenseTracker.Tests/ExpenseTracker.Tests.csproj" />
+</Solution>

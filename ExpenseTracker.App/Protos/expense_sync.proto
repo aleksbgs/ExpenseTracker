@@ -1,0 +1,58 @@
+syntax = "proto3";
+
+option csharp_namespace = "ExpenseTracker.Backend.Grpc";
+
+package expensetracker.sync;
+
+message ExpenseUpsertMessage {
+  string id = 1;
+  double amount = 2;
+  string currency = 3;
+  string category = 4;
+  string note = 5;
+  string spent_at_utc = 6;
+  string updated_at_utc = 7;
+  string client_mutation_id = 8;
+}
+
+message ExpenseDeleteMessage {
+  string id = 1;
+  string updated_at_utc = 2;
+  string client_mutation_id = 3;
+}
+
+message ExpenseSyncRequest {
+  string user_id = 1;
+  string since_utc = 2;
+  repeated ExpenseUpsertMessage upserts = 3;
+  repeated ExpenseDeleteMessage deletes = 4;
+}
+
+message ExpenseSnapshotMessage {
+  string id = 1;
+  string user_id = 2;
+  double amount = 3;
+  string currency = 4;
+  string category = 5;
+  string note = 6;
+  string spent_at_utc = 7;
+  string updated_at_utc = 8;
+  bool is_deleted = 9;
+  string client_mutation_id = 10;
+}
+
+message SyncConflictMessage {
+  string expense_id = 1;
+  string reason = 2;
+  string current_updated_at_utc = 3;
+}
+
+message ExpenseSyncResponse {
+  string server_timestamp_utc = 1;
+  repeated ExpenseSnapshotMessage changes = 2;
+  repeated SyncConflictMessage conflicts = 3;
+}
+
+service ExpenseSync {
+  rpc Sync(ExpenseSyncRequest) returns (ExpenseSyncResponse);
+}

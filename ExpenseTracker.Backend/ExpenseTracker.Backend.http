@@ -1,0 +1,34 @@
+@ExpenseTracker.Backend_HostAddress = https://localhost:7024
+@UserId = demo-user
+@ExpenseId = 6f80a56d-703d-4b42-8a7d-3040a5e9e0ce
+
+GET {{ExpenseTracker.Backend_HostAddress}}/api/v1/health
+Accept: application/json
+
+###
+GET {{ExpenseTracker.Backend_HostAddress}}/api/v1/expenses?userId={{UserId}}
+Accept: application/json
+
+###
+POST {{ExpenseTracker.Backend_HostAddress}}/api/v1/sync
+Content-Type: application/json
+
+{
+  "userId": "{{UserId}}",
+  "sinceUtc": null,
+  "upserts": [
+    {
+      "id": "{{ExpenseId}}",
+      "amount": 1790.50,
+      "currency": "RSD",
+      "category": "Food",
+      "note": "Lunch",
+      "spentAtUtc": "2026-03-26T12:00:00Z",
+      "updatedAtUtc": "2026-03-26T12:00:00Z",
+      "clientMutationId": "seed-upsert-1"
+    }
+  ],
+  "deletes": []
+}
+
+###

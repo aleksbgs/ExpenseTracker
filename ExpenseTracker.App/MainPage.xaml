@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="ExpenseTracker.App.MainPage"
+             Title="Expense Tracker">
+    <Grid RowDefinitions="Auto,*" Padding="16">
+        <VerticalStackLayout Spacing="6">
+            <Label Text="Expense Tracker" FontSize="28" FontAttributes="Bold"/>
+            <Label Text="Offline-first + backend sync (REST/gRPC ready)" FontSize="13" TextColor="#5E6472"/>
+            <Label Text="{Binding SyncStatus}" FontSize="12" TextColor="#21618C"/>
+            <Grid ColumnDefinitions="*,*" Margin="0,4,0,0">
+                <Label Text="{Binding TotalAmountText}" FontAttributes="Bold"/>
+                <Label Text="{Binding PendingMutations, StringFormat='Pending mutations: {0}'}" HorizontalTextAlignment="End"/>
+            </Grid>
+        </VerticalStackLayout>
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Spacing="14" Padding="0,10,0,20">
+                <Border Stroke="#D8DEE9" StrokeShape="RoundRectangle 10" Padding="12">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Add Expense" FontAttributes="Bold"/>
+                        <Grid ColumnDefinitions="2*,*">
+                            <Entry x:Name="AmountEntry" Placeholder="Amount" Keyboard="Numeric"/>
+                            <Entry x:Name="CurrencyEntry" Grid.Column="1" Placeholder="RSD" Text="RSD"/>
+                        </Grid>
+                        <Entry x:Name="CategoryEntry" Placeholder="Category (food, transport...)"/>
+                        <Entry x:Name="NoteEntry" Placeholder="Note"/>
+                        <DatePicker x:Name="SpentAtPicker"/>
+                        <Button Text="Save Offline" Clicked="OnAddExpenseClicked"/>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Stroke="#D8DEE9" StrokeShape="RoundRectangle 10" Padding="12">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Sync Settings" FontAttributes="Bold"/>
+                        <Entry x:Name="ApiBaseUrlEntry"
+                               Text="{Binding ApiBaseUrl}"
+                               Placeholder="https://localhost:7024"/>
+                        <Entry x:Name="ApiKeyEntry"
+                               Text="{Binding ApiKey}"
+                               Placeholder="API key (leave blank if not configured)"
+                               IsPassword="True"/>
+                        <Grid ColumnDefinitions="*,Auto" Margin="0,4,0,0">
+                            <Label VerticalOptions="Center"
+                                   Text="{Binding SyncProtocolLabel, StringFormat='Protocol: {0}'}"/>
+                            <Switch Grid.Column="1"
+                                    IsToggled="{Binding UseGrpc}"
+                                    VerticalOptions="Center"/>
+                        </Grid>
+                        <Button Text="Sync Now" Clicked="OnSyncClicked"/>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Label Text="Expenses" FontAttributes="Bold"/>
+                <CollectionView ItemsSource="{Binding Expenses}" SelectionMode="None">
+                    <CollectionView.EmptyView>
+                        <Label Text="No expenses yet. Add one above."
+                               HorizontalTextAlignment="Center"
+                               TextColor="#7B8794"
+                               Margin="0,24"/>
+                    </CollectionView.EmptyView>
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <Border Stroke="#E5E9F0"
+                                    StrokeShape="RoundRectangle 10"
+                                    Margin="0,4"
+                                    Padding="10">
+                                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
+                                    <Label Text="{Binding Category}" FontAttributes="Bold"/>
+                                    <Label Grid.Column="1" Text="{Binding AmountText}" FontAttributes="Bold"/>
+                                    <Label Grid.Row="1"
+                                           Text="{Binding DateText}"
+                                           FontSize="12"
+                                           TextColor="#7B8794"/>
+                                    <Label Grid.Row="2"
+                                           Grid.ColumnSpan="2"
+                                           Text="{Binding Note}"
+                                           FontSize="12"
+                                           TextColor="#5E6472"/>
+                                    <Button Grid.RowSpan="3"
+                                            Grid.Column="1"
+                                            VerticalOptions="Center"
+                                            Margin="8,0,0,0"
+                                            Text="Delete"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.DeleteExpenseCommand}"
+                                            CommandParameter="{Binding Id}"/>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>
