@@ -35,7 +35,7 @@
                         <Label Text="Sync Settings" FontAttributes="Bold"/>
                         <Entry x:Name="ApiBaseUrlEntry"
                                Text="{Binding ApiBaseUrl}"
-                               Placeholder="https://localhost:7024"/>
+                               Placeholder="http://localhost:5019"/>
                         <Entry x:Name="ApiKeyEntry"
                                Text="{Binding ApiKey}"
                                Placeholder="API key (leave blank if not configured)"

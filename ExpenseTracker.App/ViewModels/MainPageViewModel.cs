@@ -16,6 +16,15 @@ public sealed class MainPageViewModel : INotifyPropertyChanged
     private const string BaseUrlPreferenceKey = "expense_tracker_api_base_url";
     private const string ApiKeyPreferenceKey = RestSyncClient.ApiKeyPreferenceKey;
     private const string SyncProtocolPreferenceKey = "expense_tracker_sync_protocol";
+    private const string LegacyBaseUrl = "https://localhost:7024";
+    private const string DefaultBaseUrl = "http://localhost:5019";
+
+#if DEBUG
+    private const string DefaultApiKey = "dev-api-key-change-in-production";
+#else
+    private const string DefaultApiKey = "";
+#endif
+
     private readonly ExpenseRepository _expenseRepository;
 
     private bool _initialized;
@@ -32,15 +41,16 @@ public sealed class MainPageViewModel : INotifyPropertyChanged
     public MainPageViewModel(ExpenseRepository expenseRepository)
     {
         _expenseRepository = expenseRepository;
+        EnsureSyncDefaults();
     }
 
     public string ApiBaseUrl
     {
-        get => Preferences.Get(BaseUrlPreferenceKey, "https://localhost:7024");
+        get => Preferences.Get(BaseUrlPreferenceKey, DefaultBaseUrl);
         set
         {
             var normalized = string.IsNullOrWhiteSpace(value)
-                ? "https://localhost:7024"
+                ? DefaultBaseUrl
                 : value.Trim();
 
             Preferences.Set(BaseUrlPreferenceKey, normalized);
@@ -50,7 +60,7 @@ public sealed class MainPageViewModel : INotifyPropertyChanged
 
     public string ApiKey
     {
-        get => Preferences.Get(ApiKeyPreferenceKey, string.Empty);
+        get => Preferences.Get(ApiKeyPreferenceKey, DefaultApiKey);
         set
         {
             Preferences.Set(ApiKeyPreferenceKey, value?.Trim() ?? string.Empty);
@@ -279,5 +289,21 @@ public sealed class MainPageViewModel : INotifyPropertyChanged
     private void OnPropertyChanged([CallerMemberName] string? propertyName = null)
     {
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+    }
+
+    private static void EnsureSyncDefaults()
+    {
+        var currentBaseUrl = Preferences.Get(BaseUrlPreferenceKey, string.Empty).Trim();
+        if (string.IsNullOrWhiteSpace(currentBaseUrl) ||
+            currentBaseUrl.Equals(LegacyBaseUrl, StringComparison.OrdinalIgnoreCase))
+        {
+            Preferences.Set(BaseUrlPreferenceKey, DefaultBaseUrl);
+        }
+
+        var currentApiKey = Preferences.Get(ApiKeyPreferenceKey, string.Empty).Trim();
+        if (string.IsNullOrWhiteSpace(currentApiKey) && !string.IsNullOrWhiteSpace(DefaultApiKey))
+        {
+            Preferences.Set(ApiKeyPreferenceKey, DefaultApiKey);
+        }
     }
 }
