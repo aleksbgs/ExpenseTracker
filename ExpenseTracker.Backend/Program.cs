@@ -3,6 +3,7 @@ using ExpenseTracker.Backend.Data;
 using ExpenseTracker.Backend.Endpoints;
 using ExpenseTracker.Backend.Grpc;
 using ExpenseTracker.Backend.Services;
+using Grpc.AspNetCore.Web;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.EntityFrameworkCore;
 
@@ -11,7 +12,6 @@ var builder = WebApplication.CreateBuilder(args);
 builder.AddServiceDefaults();
 builder.Services.AddOpenApi();
 builder.Services.AddGrpc();
-builder.Services.AddGrpcWeb(options => options.DefaultEnabled = true);
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<ISyncEngine, SyncEngine>();
 
@@ -43,7 +43,7 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
-app.UseGrpcWeb();
+app.UseGrpcWeb(new GrpcWebOptions { DefaultEnabled = true });
 app.MapDefaultEndpoints();
 app.MapExpenseEndpoints();
 app.MapGrpcService<ExpenseSyncGrpcService>().EnableGrpcWeb();

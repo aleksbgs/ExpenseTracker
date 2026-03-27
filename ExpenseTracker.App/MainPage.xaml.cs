@@ -32,7 +32,7 @@ public partial class MainPage : ContentPage
     {
         if (!decimal.TryParse(AmountEntry.Text, out var amount) || amount <= 0)
         {
-            await DisplayAlert("Invalid amount", "Please enter a valid positive amount.", "OK");
+            await DisplayAlertAsync("Invalid amount", "Please enter a valid positive amount.", "OK");
             return;
         }
 
@@ -43,7 +43,7 @@ public partial class MainPage : ContentPage
                 CurrencyEntry.Text ?? "RSD",
                 CategoryEntry.Text ?? "General",
                 NoteEntry.Text ?? string.Empty,
-                SpentAtPicker.Date);
+                SpentAtPicker.Date ?? DateTime.Today);
 
             AmountEntry.Text = string.Empty;
             CategoryEntry.Text = string.Empty;
@@ -53,11 +53,11 @@ public partial class MainPage : ContentPage
         }
         catch (ArgumentException exception)
         {
-            await DisplayAlert("Validation", exception.Message, "OK");
+            await DisplayAlertAsync("Validation", exception.Message, "OK");
         }
         catch (Exception exception)
         {
-            await DisplayAlert("Error", exception.Message, "OK");
+            await DisplayAlertAsync("Error", exception.Message, "OK");
         }
     }
 
